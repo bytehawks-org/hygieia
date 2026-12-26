@@ -115,7 +115,35 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/admin/simulate", post(simulate))
         .route("/v1/admin/audit", get(audit))
         .route("/v1/admin/audit/verify", get(audit_verify))
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            limit_sources,
+        ))
         .with_state(state)
+}
+
+/// Per-source limits on the endpoints that accept admin credentials or enrolment tokens. A 401
+/// draws from the failure budget. `/v1/bundle` is exempt: a fleet behind one NAT polls it, and
+/// refusing it would leave devices on old policy. The DNS endpoints have their own limits.
+async fn limit_sources(
+    State(st): S,
+    ClientIp(ip): ClientIp,
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let path = req.uri().path();
+    let covered = path.starts_with("/v1/admin/") || path == "/v1/me" || path == "/v1/enroll";
+    let (Some(limits), Some(ip), true) = (&st.api_limits, ip, covered) else {
+        return next.run(req).await;
+    };
+    if !limits.allow(ip) {
+        return (StatusCode::TOO_MANY_REQUESTS, [(header::RETRY_AFTER, "2")]).into_response();
+    }
+    let resp = next.run(req).await;
+    if resp.status() == StatusCode::UNAUTHORIZED {
+        limits.note_failure(ip);
+    }
+    resp
 }
 
 // ---------------------------------------------------------------- auth helpers
@@ -283,6 +311,13 @@ async fn metrics(State(st): S, headers: HeaderMap) -> Response {
                 l["last_ok"].as_i64().unwrap_or(0)
             );
         }
+    }
+    if let Some(l) = &st.api_limits {
+        let _ = writeln!(
+            out,
+            "# HELP hygeia_api_rate_limited_total Admin and enrolment requests refused by the per-source limits.\n# TYPE hygeia_api_rate_limited_total counter\nhygeia_api_rate_limited_total {}",
+            l.refused()
+        );
     }
     if let Some(d) = &st.dns {
         d.render_counters(&mut out);
@@ -3774,5 +3809,78 @@ mod tests {
         let (st, _, b) = call(&app, "GET", "/v1/openapi.json", None, None).await;
         assert_eq!(st, StatusCode::OK);
         assert_eq!(j(&b)["openapi"], "3.1.0");
+    }
+
+    #[tokio::test]
+    async fn admin_and_enrolment_are_limited_per_source() {
+        async fn hit(app: &Router, peer: &str, uri: &str, auth: Option<&str>) -> StatusCode {
+            let mut rb = Request::builder().uri(uri);
+            if let Some(a) = auth {
+                rb = rb.header("authorization", format!("Bearer {a}"));
+            }
+            let mut req = rb.body(Body::empty()).unwrap();
+            req.extensions_mut().insert(axum::extract::ConnectInfo(
+                format!("{peer}:1000")
+                    .parse::<std::net::SocketAddr>()
+                    .unwrap(),
+            ));
+            app.clone().oneshot(req).await.unwrap().status()
+        }
+        let limited = |rate, burst, fail_rate, fail_burst| {
+            let mut st = AppState::new(
+                Arc::new(MemoryStore::new()),
+                SigningKey::from_bytes(&[1u8; 32]),
+                AuthConfig {
+                    break_glass: Some(BreakGlass::new(ADMIN, None).unwrap()),
+                    ..Default::default()
+                },
+            );
+            st.api_limits = Some(crate::SourceLimiter::new(
+                rate, burst, fail_rate, fail_burst,
+            ));
+            router(Arc::new(st))
+        };
+
+        // failed authentications spend a small budget, then even a good credential waits
+        let app = limited(100.0, 100.0, 0.0001, 2.0);
+        for _ in 0..2 {
+            assert_eq!(
+                hit(&app, "192.168.0.1", "/v1/admin/rules", Some("nope")).await,
+                StatusCode::UNAUTHORIZED
+            );
+        }
+        for uri in ["/v1/admin/rules", "/v1/me", "/v1/enroll"] {
+            assert_eq!(
+                hit(&app, "192.168.0.1", uri, Some(ADMIN)).await,
+                StatusCode::TOO_MANY_REQUESTS,
+                "{uri}"
+            );
+        }
+        // other sources, and the endpoints that are not covered, are unaffected
+        assert_eq!(
+            hit(&app, "192.168.0.2", "/v1/admin/rules", Some(ADMIN)).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            hit(&app, "192.168.0.1", "/healthz", None).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            hit(&app, "192.168.0.1", "/v1/bundle", None).await,
+            StatusCode::UNAUTHORIZED
+        );
+
+        // the request budget applies to valid credentials too
+        let app = limited(0.0001, 2.0, 1.0, 10.0);
+        for want in [
+            StatusCode::OK,
+            StatusCode::OK,
+            StatusCode::TOO_MANY_REQUESTS,
+        ] {
+            assert_eq!(
+                hit(&app, "192.168.0.1", "/v1/admin/rules", Some(ADMIN)).await,
+                want
+            );
+        }
     }
 }

@@ -57,13 +57,13 @@ Each test creates and drops its own database. Without these variables the Postgr
 
 | Workflow | When | Content |
 |---|---|---|
-| `ci` | called by `release`, or manual | `test` (PostgreSQL 17 service: fmt, clippy `-D warnings`, `cargo test --workspace`, wasm check) · `extension` (WASM build, extension unit tests, web-ext lint) · `extension-e2e` (real Chromium + extension against server and node; **advisory** until its first green run on GitHub) · `web` (OpenAPI/TypeScript freshness, typecheck, unit, UI e2e, node e2e) · `windows` (build and tests; **advisory**: `continue-on-error`) |
+| `ci` | PRs and pushes to `main`/`develop`, tags (through `release`), manual | `test` (PostgreSQL 17 service: fmt, clippy `-D warnings`, `cargo test --workspace`, wasm check) · `extension` (WASM build, extension unit tests, web-ext lint) · `extension-e2e` (real Chromium + extension against server and node; tags and manual runs only; **advisory**) · `web` (OpenAPI/TypeScript freshness, typecheck, unit, UI e2e, node e2e) · `msrv` (Rust 1.94) · `windows` (build and tests; tags and manual runs only; **advisory**: `continue-on-error`) |
 | `codeql` | tag `v*` or manual | CodeQL for Rust, JavaScript/TypeScript, GitHub Actions |
-| `audit` | tag `v*` or manual | `cargo audit`, `cargo deny check licenses bans sources`, `npm audit` |
+| `audit` | PRs that touch dependencies, weekly, tag `v*` or manual | `cargo audit`, `cargo deny check licenses bans sources`, `npm audit` |
 | `coverage` | tag `v*` or manual | `cargo llvm-cov` summary and `lcov.info` as artefacts |
-| `release` | tag `v*` or manual | runs `ci` first and publishes only if it passes; builds `.deb`, tarballs, Windows zip + MSI, extension zips, `SHA256SUMS` → draft GitHub Release |
+| `release` | tag `v*` or manual | runs `ci` first and publishes only if it passes; builds `.deb`, tarballs, Windows zip + MSI, extension zips, SBOMs, `SHA256SUMS`, provenance attestation → draft GitHub Release |
 
-**Actions run only when a release tag is created** (or by hand from the Actions tab): there is no per-push, per-PR or scheduled run, to save resources. The day-to-day gate is local: `scripts/check-all.sh --all`. Consequently a push or PR gets no automatic check, and dependency PRs (Dependabot) are not tested until a tag.
+Pull requests and pushes to `main` and `develop` run the core `ci` jobs; the real-Chromium extension run, Windows, CodeQL, coverage and packaging run on release tags or by hand. Before a release, run `scripts/check-all.sh --all` locally too.
 
 ## What is verified, and what is not
 
@@ -71,7 +71,7 @@ Each test creates and drops its own database. Without these variables the Postgr
 
 **Not verified:**
 - **Cloud DNS under load or against real resolvers/clients**: transports are exercised in-process and by smoke scenarios with fake upstreams; no throughput/latency-under-load numbers, no interoperability run with real DoT/DoQ/DoH clients or public resolvers, no DNSSEC.
-- **Windows**: the node, service, installer and tray have never run on Windows (only cross-type-checked; the `windows` CI job is the first real signal and is advisory).
+- **Windows**: the node builds and its tests pass on GitHub's Windows runner, and the MSI builds; the installed service, the wizard and the tray have never been exercised.
 - **Firefox**: lint and fake-API tests only; never run in a real Firefox.
 - **systemd unit and `.deb` on a live systemd host**: package contents and `dpkg -i/-r` were exercised in a container without systemd.
 - **RPM** (`packaging/linux/hygeia-proxy.spec`): never built.

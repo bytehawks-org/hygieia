@@ -3,6 +3,7 @@ name = "hygeia-blocker"
 description = "Browser extension engine: verifies and queries signed Hygeia bundles (native + wasm32 via wasm-bindgen)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [lib]

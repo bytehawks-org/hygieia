@@ -3,6 +3,7 @@ name = "hygeia"
 description = "Hygeia all-in-one binary (zero-config: api + dns)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]

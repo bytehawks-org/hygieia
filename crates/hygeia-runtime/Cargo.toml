@@ -3,6 +3,7 @@ name = "hygeia-runtime"
 description = "Shared runtime helpers for the server and the standalone node: list refresher, DNS follower, key files"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]

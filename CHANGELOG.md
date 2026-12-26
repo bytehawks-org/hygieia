@@ -4,10 +4,24 @@ All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) once a first release is tagged.
 
-Nothing has been released yet: everything below is **Unreleased** (`0.1.0` in development).
+No stable version has been released yet; `v0.1.0-rc1` and `v0.1.0-rc2` (2026-11-05) are pre-releases of `0.1.0`.
 Items marked *unverified* have never run on a real target (see [Roadmap](docs/ROADMAP.md)).
 
 ## [Unreleased]
+
+### Added
+- Server: per-source limits on the admin, identity and enrolment endpoints (`api.rate_per_sec`, `api.burst`), with a smaller budget for failed authentications; metric `hygeia_api_rate_limited_total`. On by default. **Behind a reverse proxy set `api.trusted_proxies`**, otherwise all clients share one budget.
+- Releases: CycloneDX SBOMs and a build-provenance attestation.
+- CI: minimum supported Rust version check.
+
+### Changed
+- `ci` runs on pull requests and on pushes to `main` and `develop`; `audit` also runs weekly and on dependency changes. Both ran on release tags only.
+- Minimum supported Rust version corrected from 1.85 to 1.94 (required by `sqlx` 0.9).
+
+### Security
+- Updated `serde_json` (RUSTSEC-2026-0649, -0650, -0659), `url` (RUSTSEC-2026-0592) and `curve25519-dalek` (RUSTSEC-2026-0620); removed the unsound `heapless` 0.7 and the unmaintained `atomic-polyfill`.
+
+## [0.1.0-rc2] - 2026-11-05
 
 ### Added
 
@@ -63,5 +77,5 @@ Items marked *unverified* have never run on a real target (see [Roadmap](docs/RO
 
 ### Known limitations
 - No DNSSEC validation, no HTTP/3, no load or interoperability testing of cloud DNS.
-- Windows, Firefox, a live systemd host and the RPM have never been exercised; release artefacts are unsigned.
+- Installed Windows service, wizard and tray, Firefox, a live systemd host and the RPM have never been exercised; release artefacts are unsigned.
 - Node: no cloud forwarding, no local DNS in connected mode, no pause-blocking API. UI: no OIDC refresh.

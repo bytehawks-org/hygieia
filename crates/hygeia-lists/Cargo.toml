@@ -3,6 +3,7 @@ name = "hygeia-lists"
 description = "Blocklist and cosmetic/scriptlet filter catalogue, downloader and refresher"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]

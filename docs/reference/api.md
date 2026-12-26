@@ -83,7 +83,7 @@ All require a credential with the stated permission. Every mutating call is writ
 
 ## Errors
 
-`401` unauthenticated or invalid credential · `403` authenticated but not permitted (or cross-origin on a node) · `404` unknown object (also DoH with an invalid token) · `409` conflict / broken audit chain · `421` unexpected `Host` (node) · `429` rate limited (DoH, link) · `502` upstream unreachable and nothing cached (connected node) · `503` store unavailable (`/readyz`).
+`401` unauthenticated or invalid credential · `403` authenticated but not permitted (or cross-origin on a node) · `404` unknown object (also DoH with an invalid token) · `409` conflict / broken audit chain · `421` unexpected `Host` (node) · `429` rate limited (DoH, link; on the server also admin, identity and enrolment) · `502` upstream unreachable and nothing cached (connected node) · `503` store unavailable (`/readyz`).
 
 ## OpenAPI and the generated TypeScript client
 

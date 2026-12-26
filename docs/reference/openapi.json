@@ -1620,6 +1620,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1663,6 +1666,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1705,6 +1711,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1754,6 +1763,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1801,6 +1813,9 @@
               }
             },
             "description": "Chain broken"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1841,6 +1856,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1884,6 +1902,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1926,6 +1947,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -1966,6 +1990,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2008,6 +2035,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2048,6 +2078,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2091,6 +2124,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2133,6 +2169,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2173,6 +2212,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2219,6 +2261,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2261,6 +2306,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2298,6 +2346,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2373,6 +2424,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2410,6 +2464,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2453,6 +2510,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2509,6 +2569,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2554,6 +2617,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2594,6 +2660,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2640,6 +2709,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2678,6 +2750,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2726,6 +2801,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2761,6 +2839,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2797,6 +2878,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2832,6 +2916,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2857,6 +2944,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2897,6 +2987,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2940,6 +3033,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -2982,6 +3078,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -3027,6 +3126,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -3062,6 +3164,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -3108,6 +3213,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -3143,6 +3251,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
@@ -3299,6 +3410,9 @@
           },
           "422": {
             "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [],
@@ -3327,6 +3441,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
           }
         },
         "security": [
