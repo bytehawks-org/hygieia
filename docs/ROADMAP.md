@@ -5,17 +5,16 @@ Status of every item: `todo` unless stated.
 
 ## Delivered
 
-Core engine and signed bundles · audit chain · PostgreSQL store with RLS · filter lists · browser extension (Chrome, Firefox build) · OIDC/API-token/break-glass auth with RBAC · admin UI · standalone and connected node · central redundancy · packaging (Linux `.deb`/systemd; Windows service, tray, zip, MSI + setup wizard) · cloud DNS (DoH, DoT, DoQ, plain by network, failover, limits, query log, metrics, native TLS) · OpenAPI 3.1 and generated TypeScript client · tag-only CI.
+Core engine and signed bundles · audit chain · PostgreSQL store with RLS · filter lists · browser extension (Chrome, Firefox build) · OIDC/API-token/break-glass auth with RBAC · admin UI · standalone and connected node · central redundancy · packaging (Linux `.deb`/systemd; Windows service, tray, zip, MSI + setup wizard) · cloud DNS (DoH, DoT, DoQ, plain by network, failover, limits, query log, metrics, native TLS) · OpenAPI 3.1 and generated TypeScript client · CI on pull requests, `main`, `develop` and tags · release SBOMs and provenance.
 
 ## 1. Verify what has never run (next)
 
 | Item | How |
 |---|---|
-| All workflows on GitHub (`ci` via `release`, `codeql`, `audit`, `coverage`, `extension-e2e`, `windows`) | push a tag such as `v0.1.0-rc1`; fix what fails; promote advisory jobs to required |
+| Advisory jobs `extension-e2e` and `windows` | green on `v0.1.0-rc2`; promote them to required |
 | Windows: MSI, wizard, service, tray | install the MSI from the draft release on Windows 11; unattended `msiexec /qn` too |
 | Firefox | manual pass: enrol, ads page, console |
 | systemd on a live host, RPM build | `systemctl enable --now`; `rpmbuild` on Fedora |
-| PostgreSQL suites in CI | already wired in `ci`; confirm on the first tag |
 
 ## 2. Cloud DNS hardening
 
@@ -38,6 +37,6 @@ Core engine and signed bundles · audit chain · PostgreSQL store with RLS · fi
 
 ## 5. Delivery and operations
 
-- Sign release artefacts (MSI Authenticode, checksums/signatures for `.deb` and zips); publish to winget/apt.
+- Sign release artefacts (MSI Authenticode, AMO, apt repository key); publish to winget/apt.
 - Container image and Helm chart for the server; example reverse-proxy configs.
-- Independent security review; SBOM generation in the release workflow.
+- Independent security review.

@@ -2,7 +2,7 @@
 
 Three ways in, from smallest to largest. All of them run on Linux; the Windows service is untested (see [Node guide](node.md)).
 
-Prerequisites for building from source: Rust (stable, 1.85+), Node.js 22 (for the admin UI and extension tests), `curl` and `python3` (for the smoke scripts). PostgreSQL is optional.
+Prerequisites for building from source: Rust (stable, 1.94+), Node.js 22 (for the admin UI and extension tests), `curl` and `python3` (for the smoke scripts). PostgreSQL is optional.
 
 ```bash
 git clone https://github.com/bytehawks-org/hygieia && cd hygieia

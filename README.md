@@ -11,7 +11,7 @@ Self-hosted, multi-tenant, auditable. Written in Rust.
 [![coverage](https://github.com/bytehawks-org/hygieia/actions/workflows/coverage.yml/badge.svg)](https://github.com/bytehawks-org/hygieia/actions/workflows/coverage.yml)
 [![release](https://img.shields.io/github/v/release/bytehawks-org/hygieia?include_prereleases&label=release)](https://github.com/bytehawks-org/hygieia/releases)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
+[![rust](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![last commit](https://img.shields.io/github/last-commit/bytehawks-org/hygieia)](https://github.com/bytehawks-org/hygieia/commits)
 
 ![Linux](https://img.shields.io/badge/Linux-tested-brightgreen)
@@ -95,11 +95,11 @@ Step by step: [Getting started](docs/guides/getting-started.md).
 | Linux `.deb` + systemd | `packaging/linux/build-deb.sh` or the release asset; `systemctl enable --now hygeia-proxy` | built and installed in a container; unit not run on a live systemd host |
 | Linux tarballs | release assets (`hygeia-proxy`, `hygeia-server`) | built by CI |
 | Linux RPM | `packaging/linux/hygeia-proxy.spec` | written, **never built** |
-| Windows service + tray + setup wizard | release `.msi` (or zip → `install.ps1`, elevated) | cross-type-checked, **never run on Windows** |
+| Windows service + tray + setup wizard | release `.msi` (or zip → `install.ps1`, elevated) | node built and tested on Windows in CI, MSI built; **install, service and tray never exercised** |
 | Container (server) | `podman build -f deploy/Containerfile -t hygeia .` | Containerfile provided (distroless, non-root); **not built in CI** |
 | Browser extension | release zips or `extension/build.sh` + load unpacked | Chromium e2e tested; Firefox lint + fake-API tests only |
 
-Releases are cut by tagging `vX.Y.Z` (workflow `release`, draft release with `SHA256SUMS`). Artefacts are **unsigned**.
+Releases are cut by tagging `vX.Y.Z` (workflow `release`, draft release with `SHA256SUMS`). Assets carry CycloneDX SBOMs and a build-provenance attestation (`gh attestation verify <file> --repo bytehawks-org/hygieia`), from the first release after `v0.1.0-rc2`; there are no Authenticode or AMO signatures.
 
 ## What works today
 
@@ -131,7 +131,7 @@ Releases are cut by tagging `vX.Y.Z` (workflow `release`, draft release with `SH
 
 ## Security in one paragraph
 
-Credentials are 256-bit random, stored as SHA-256 only, shown once. OIDC identity is `(iss, sub)`; roles never escalate; break-glass is refused in production and audited on every use. Bundles are signed and verified before decoding. The node binds loopback, checks `Host` and `Origin`, and never puts credentials in process arguments. The admin UI has a strict CSP. PostgreSQL enforces tenant isolation and an append-only audit table. **Not yet covered:** rate limiting of admin endpoints, log shipping (syslog/OTLP), DNSSEC validation, signed releases. Read [Security](docs/security.md) before deploying; report vulnerabilities privately (GitHub *Security → Report a vulnerability*).
+Credentials are 256-bit random, stored as SHA-256 only, shown once. OIDC identity is `(iss, sub)`; roles never escalate; break-glass is refused in production and audited on every use. Bundles are signed and verified before decoding. The node binds loopback, checks `Host` and `Origin`, and never puts credentials in process arguments. The admin UI has a strict CSP. PostgreSQL enforces tenant isolation and an append-only audit table. Admin and enrolment endpoints are rate-limited per source. **Not yet covered:** log shipping (syslog/OTLP), DNSSEC validation, Authenticode/AMO signatures. Read [Security](docs/security.md) before deploying; report vulnerabilities privately (GitHub *Security → Report a vulnerability*).
 
 ## Testing
 
@@ -141,9 +141,11 @@ scripts/check-all.sh --all     # + real-Chromium e2e and the behaviour smoke sce
 cargo test -p hygeia-core --release --test scale -- --ignored --nocapture   # footprint report at 240k domains
 ```
 
-CI runs formatting, clippy (`-D warnings`), the full test suite against PostgreSQL 17, the WASM build, Chromium end-to-end tests for the extension and the UI, CodeQL, dependency audits (RustSec, licences, npm), and packaging. What is and is not verified: [Testing](docs/testing.md).
+Pull requests and pushes to `main`/`develop` run the core checks; release tags run everything. CI runs formatting, clippy (`-D warnings`), the full test suite against PostgreSQL 17, the WASM build, Chromium end-to-end tests for the extension and the UI, CodeQL, dependency audits (RustSec, licences, npm), and packaging. What is and is not verified: [Testing](docs/testing.md).
 
 ## Repository layout
+
+The project is **Hygieia**; crates, binaries, configuration and environment variables use the short form `hygeia`.
 
 ```
 crates/   hygeia-core · -audit · -store · -lists · -api · -dns · -runtime · -blocker · hygeia (server) · hygeia-proxy (node) · -winsvc · -tray

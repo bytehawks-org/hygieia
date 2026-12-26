@@ -31,7 +31,7 @@ Hygieia is designed so that a deployment *can* meet these frameworks; **it does 
 | Access control and least privilege | RBAC, no escalation, scoped API tokens, break-glass restricted and audited |
 | Logging and tamper evidence | hash-chained audit, verify endpoint, CEF formatter; Prometheus metrics; access log with credential redaction; no remote sink yet |
 | Cryptography | ed25519 signed artefacts; secrets hashed; TLS is delegated to the deployment |
-| Supply-chain security | RustSec, licence policy, CodeQL, Dependabot; no SBOM or signed releases yet |
+| Supply-chain security | RustSec, licence policy, CodeQL, Dependabot; CycloneDX SBOMs and provenance attestation per release; no Authenticode/AMO signatures |
 | Incident handling / vulnerability disclosure | private reporting channel; no formal process documented here |
 | Business continuity | stateless replicas, offline-tolerant nodes and extensions; backups are the operator's responsibility ([Operations](operations.md)) |
 | Retention automation | query log: implemented; audit chain: by design not deleted |

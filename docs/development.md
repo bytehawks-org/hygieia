@@ -11,7 +11,7 @@ scripts/check-all.sh                                          # fast confidence 
 scripts/gen-api.sh                                            # after changing the API: OpenAPI + TypeScript types
 ```
 
-Rust edition 2024, resolver 3, MSRV 1.85 (CI uses stable). `hygeia-tray` is a separate workspace (`cargo build --manifest-path crates/hygeia-tray/Cargo.toml`; on Linux it needs GTK/AppIndicator development packages).
+Rust edition 2024, resolver 3, MSRV 1.94 (set by `sqlx`; checked by the `msrv` CI job, the other jobs use stable). `hygeia-tray` is a separate workspace (`cargo build --manifest-path crates/hygeia-tray/Cargo.toml`; on Linux it needs GTK/AppIndicator development packages).
 
 ## Repository layout
 
@@ -50,7 +50,7 @@ docs/                   this documentation                          scripts/    
 
 ## Releasing
 
-Tag `vX.Y.Z` and push: the `release` workflow builds the `.deb`, tarballs, Windows zip and extension zips and creates a **draft** GitHub Release with `SHA256SUMS`. Review, then publish. Artefacts are unsigned; set your own Firefox add-on id in `extension/package.mjs` before submitting to AMO.
+Tag `vX.Y.Z` and push: the `release` workflow builds the `.deb`, tarballs, Windows zip and extension zips and creates a **draft** GitHub Release with `SHA256SUMS`. Review, then publish. SBOMs and a build-provenance attestation are attached; there are no Authenticode or AMO signatures; set your own Firefox add-on id in `extension/package.mjs` before submitting to AMO.
 
 ## Debugging tips
 

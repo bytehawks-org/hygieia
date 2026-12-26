@@ -11,6 +11,7 @@ Both binaries read an optional TOML file; **every section and key is optional**,
 | `api.tls` | `false` | serve API, UI and DoH over HTTPS using `[tls]` (sends HSTS). Off: plain HTTP behind a TLS proxy |
 | `api.access_log` | `false` | one log line per request; DoH and link tokens are redacted from the path |
 | `api.trusted_proxies` | `[]` | CIDRs of reverse proxies whose `X-Forwarded-For` is trusted for the client address |
+| `api.rate_per_sec`, `api.burst` | `50`, `200` | admin, identity and enrolment requests per source address; also enables the failed-authentication budget (20, then one every 2 s). `rate_per_sec = 0` disables both. Behind a proxy set `api.trusted_proxies` |
 | `tls.cert`, `tls.key` | `` | PEM certificate chain and key for HTTPS, DoT and DoQ; re-read when the files change |
 | `auth.environment` | `production` | `production` \| `staging` \| `dev` (`HYGEIA_ENVIRONMENT` overrides) |
 | `auth.break_glass.enabled` | `false` | allow the break-glass credential (refused in production) |

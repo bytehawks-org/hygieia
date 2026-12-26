@@ -34,6 +34,7 @@ Boundaries: Internet ⇄ reverse proxy (TLS) ⇄ server ⇄ PostgreSQL; browser 
 **Cloud DNS** — attribution is mandatory (token, label or registered network; registrable networks are limited so nobody can register `0.0.0.0/0`); per-token and per-source rate limits with a failed-authentication budget; DoT upstreams are certificate-verified and replies are id-checked; QUIC Retry; the query log is opt-in with keyed, daily-rotating pseudonyms; the metrics endpoint is off unless a token is set and compares digests.
 
 **Network surfaces**
+- Admin, identity and enrolment endpoints of the server: per-source request budget and a smaller failed-authentication budget (`429`; `api.rate_per_sec`, `api.burst`). Failures are counted when the reply is sent, so a parallel burst is bounded by the request budget.
 - Admin UI: CSP without `unsafe-inline` scripts (hashes of the build's bootstrap scripts), `frame-ancestors 'none'`, `nosniff`, `no-referrer`; data rendered through React escaping only.
 - Node: loopback default; `Host` allow-list (DNS rebinding); `Origin` check on state-changing requests (extension origins only on the extension endpoints); credential never in process arguments; LAN exposure needs two explicit settings.
 - Cloud DNS: token in the path or nothing is resolved; per-token rate limit; query size cap; negative caching for garbage tokens.
@@ -44,7 +45,7 @@ Boundaries: Internet ⇄ reverse proxy (TLS) ⇄ server ⇄ PostgreSQL; browser 
 | Gap | Impact / mitigation |
 |---|---|
 | TLS is optional in the server (`api.tls` + `[tls]`); the node serves plain HTTP on loopback | for the server enable native TLS or terminate in front; if a proxy is used, redact DoH paths in its logs and set `api.trusted_proxies` |
-| No rate limiting on the admin and enrolment endpoints (DNS transports are limited per token, per source and for failed authentications) | rate-limit at the proxy; break-glass delays failures by 200 ms only |
+| Admin and enrolment limits are per source address and per replica; `/v1/bundle` is not limited | behind a proxy set `api.trusted_proxies`: without it every client shares the proxy's budget, and one client's failures block all of them |
 | OIDC session has no refresh | session ends with the ID token |
 | Admin credential in `sessionStorage` | an XSS could read it; mitigated by CSP, not eliminated |
 | DoH token is in the URL; the DoT/DoQ label is visible in the SNI | proxies, browsers and logs may record the token; the label is an identifier by design (anyone who learns it can use that tenant's resolver within its rate limit) — use registered networks where addresses are stable, per-device tokens with expiry, revoke on leak |
@@ -52,8 +53,8 @@ Boundaries: Internet ⇄ reverse proxy (TLS) ⇄ server ⇄ PostgreSQL; browser 
 | Audit sinks | no syslog/OTLP sink, no external anchoring of the chain head; an attacker with database owner rights could rewrite the whole chain consistently |
 | Node trust model | a compromised connected node sees device secrets passing through and can withhold updates; it cannot forge bundles |
 | Windows and Firefox | not run on real systems; treat as experimental |
-| Signed releases | artefacts are unsigned (no Authenticode, no AMO signature) |
-| Dependencies | `cargo audit` currently reports one *unmaintained* (not vulnerable) transitive crate, `atomic-polyfill` (via `postcard`); tracked by `cargo audit`, `cargo deny` and `npm audit` in CI and Dependabot; there is no SBOM yet |
+| Signed releases | releases carry a Sigstore build-provenance attestation, but no Authenticode and no AMO signature |
+| Dependencies | one advisory is ignored with a reason in `.cargo/audit.toml` (`libsqlite3-sys`: in the lockfile, never compiled); tracked by `cargo audit`, `cargo deny` and `npm audit` in CI (dependency PRs, weekly, tags) and Dependabot; releases include CycloneDX SBOMs |
 
 ## Supply chain
 

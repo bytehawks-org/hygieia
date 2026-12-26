@@ -63,6 +63,7 @@ Plan for an overlapping-key mechanism if you need zero-touch rotation (not imple
 | Node returns 421 | the `Host` header is not allowed: use the node's own URL or add the name to `http.allowed_hosts` |
 | DoH 404 | token invalid, expired, revoked or `[cloud_dns]` disabled |
 | DoH 429 / DNS silently dropped | per-token or per-source rate limit (`rate_per_sec`, `burst`, `ip_rate_per_sec`, `ip_burst`) or a spent failed-authentication budget for that address (wait, or fix the client's token) |
+| Admin UI/API or enrolment 429 | per-source limit (`api.rate_per_sec`, `api.burst`) or a spent failed-authentication budget (one attempt every 2 s refills). If everybody is affected, the server sees only the proxy: set `api.trusted_proxies`. Counter: `hygeia_api_rate_limited_total` |
 | Plain DNS / DoT answers `REFUSED` | the client's source address is not a registered network (and, for DoT/DoQ, the SNI label does not match a token); behind NAT or a proxy check the address the server sees |
 | Query log empty | `log_enabled` is false for the tenant (default), or the writer queue overflowed (`hygeia_dns_query_log_dropped_total`) |
 | DNS port 53 in use on Linux | systemd-resolved stub; see the [Node guide](guides/node.md#linux-deb-systemd) |
