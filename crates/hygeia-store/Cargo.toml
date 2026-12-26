@@ -3,6 +3,7 @@ name = "hygeia-store"
 description = "Persistence traits and in-memory implementation (SQL migrations in migrations/)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]

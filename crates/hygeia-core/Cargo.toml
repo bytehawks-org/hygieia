@@ -3,6 +3,7 @@ name = "hygeia-core"
 description = "Sans-I/O matcher, policy, list parsers and signed bundle format shared by all Hygeia components (WASM-ready)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
@@ -10,4 +11,5 @@ serde.workspace = true
 thiserror.workspace = true
 sha2.workspace = true
 ed25519-dalek.workspace = true
-postcard = { version = "1", features = ["use-std"] }
+# no default features: they only pull in the unmaintained heapless 0.7 / atomic-polyfill
+postcard = { version = "1", default-features = false, features = ["use-std"] }

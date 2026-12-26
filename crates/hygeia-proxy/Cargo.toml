@@ -3,6 +3,7 @@ name = "hygeia-proxy"
 description = "Hygieia node: installable standalone server / endpoint connector (extension feed, local admin UI, opt-in local DNS)"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [lib]

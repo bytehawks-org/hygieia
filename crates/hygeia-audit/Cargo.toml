@@ -3,6 +3,7 @@ name = "hygeia-audit"
 description = "Append-only hash-chained audit log with syslog/CEF export"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]

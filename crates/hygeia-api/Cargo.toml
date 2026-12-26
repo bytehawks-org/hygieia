@@ -3,6 +3,7 @@ name = "hygeia-api"
 description = "Control plane: REST API, enrollment, bundle distribution"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
