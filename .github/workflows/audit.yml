@@ -1,9 +1,13 @@
 name: audit
 # Supply-chain checks: known vulnerabilities (RustSec, npm) and dependency licences.
-# Release tags and manual runs only (no per-push or scheduled runs).
+# Release tags, pull requests that touch dependencies, and weekly: new advisories appear without a commit.
 on:
   push:
     tags: ['v*']
+  pull_request:
+    paths: ['**/Cargo.toml', '**/Cargo.lock', '**/package.json', '**/package-lock.json', deny.toml, .cargo/audit.toml, .github/workflows/audit.yml]
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 permissions:
   contents: read

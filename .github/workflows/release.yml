@@ -105,9 +105,27 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: extensions, path: hygeia-blocker-*.zip }
 
-  publish:
-    needs: [ci, linux, windows, extensions]
+  sbom:
+    # CycloneDX SBOMs of what is shipped: both Rust binaries and the admin UI.
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-cyclonedx }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: scripts/sbom.sh dist
+      - uses: actions/upload-artifact@v7
+        with: { name: sbom, path: dist/* }
+
+  publish:
+    needs: [ci, linux, windows, extensions, sbom]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write      # Sigstore identity of the provenance attestation
+      attestations: write
     steps:
       # Only the release assets: the `web-out` artefact (UI build) is an input of other jobs, not an asset.
       - uses: actions/download-artifact@v8
@@ -116,7 +134,13 @@ jobs:
         with: { name: windows, path: out }
       - uses: actions/download-artifact@v8
         with: { name: extensions, path: out }
+      - uses: actions/download-artifact@v8
+        with: { name: sbom, path: out }
       - run: ls -lh out && cd out && sha256sum $(find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | sort) > SHA256SUMS
+      - name: Attest build provenance (gh attestation verify <file> --repo bytehawks-org/hygieia)
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: out/*
       - name: Create or update the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -126,5 +150,5 @@ jobs:
             gh release upload "$TAG" out/* --clobber
           else
             gh release create "$TAG" out/* --title "$TAG" --draft \
-              --notes "Unsigned preview builds. Windows artefacts have not been verified on a real machine. Chrome/Firefox extension zips are unsigned (load unpacked / temporary add-on)."
+              --notes "Preview builds without Authenticode/AMO signatures; verify provenance with 'gh attestation verify <file> --repo $GH_REPO'. Windows artefacts have not been verified on a real machine. Chrome/Firefox extension zips are unsigned (load unpacked / temporary add-on)."
           fi
