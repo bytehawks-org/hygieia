@@ -89,6 +89,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .iter()
         .map(|c| c.parse().map_err(|e| format!("api.trusted_proxies: {e}")))
         .collect::<Result<_, String>>()?;
+    if cfg.api.rate_per_sec > 0.0 {
+        if cfg.api.burst < 1.0 {
+            return Err("api.burst must be at least 1".into());
+        }
+        // failed authentications: 20 in a burst, then one every 2 s (same as cloud DNS)
+        state.api_limits = Some(hygeia_api::SourceLimiter::new(
+            cfg.api.rate_per_sec,
+            cfg.api.burst,
+            0.5,
+            20.0,
+        ));
+    }
     if cfg.cloud_dns.enabled {
         let c = &cfg.cloud_dns;
         let specs: Vec<String> = if !c.upstreams.is_empty() {

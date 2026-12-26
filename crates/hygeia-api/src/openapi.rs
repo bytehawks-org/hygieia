@@ -115,6 +115,7 @@ impl Op {
         }
         if matches!(self.auth, Auth::Admin) {
             responses.insert("403".into(), err("Forbidden"));
+            responses.insert("429".into(), err("TooMany"));
         }
         if self.body.is_some() {
             responses.entry("422").or_insert_with(|| err("Invalid"));
@@ -378,6 +379,7 @@ fn paths_data_plane(p: &mut Routes) {
                     "401",
                     plain("Token invalid, expired, exhausted or revoked (one generic error)"),
                 ),
+                ("429", err("TooMany")),
             ],
         )
         .body(body(r("EnrollRequest"))),

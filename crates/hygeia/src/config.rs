@@ -99,6 +99,10 @@ pub struct ApiConfig {
     pub tls: bool,
     /// Log one line per request with credentials redacted from the path.
     pub access_log: bool,
+    /// Admin, identity and enrolment requests per source address: sustained per second and burst.
+    /// `rate_per_sec = 0` turns these limits off (including the failed-authentication budget).
+    pub rate_per_sec: f64,
+    pub burst: f64,
 }
 impl Default for ApiConfig {
     fn default() -> Self {
@@ -108,6 +112,8 @@ impl Default for ApiConfig {
             trusted_proxies: Vec::new(),
             tls: false,
             access_log: false,
+            rate_per_sec: 50.0,
+            burst: 200.0,
         }
     }
 }

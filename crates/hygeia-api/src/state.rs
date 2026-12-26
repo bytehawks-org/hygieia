@@ -30,10 +30,13 @@ pub struct AppState {
     pub public: crate::routes::PublicConfig,
     /// Cloud DNS over HTTPS (`/dns-query/<token>`); `None` = disabled (404).
     pub dns: Option<Arc<crate::doh::DnsService>>,
-    /// Reverse proxies whose `X-Forwarded-For` is believed (everyone else's is ignored).
     /// Bearer token for `GET /metrics`; `None` = endpoint disabled (404).
     pub metrics_token: Option<String>,
+    /// Reverse proxies whose `X-Forwarded-For` is believed (everyone else's is ignored).
     pub trusted_proxies: Vec<hygeia_core::cidr::Cidr>,
+    /// Per-source limits on identity, admin and enrolment requests; `None` = unlimited (the node,
+    /// where every client is loopback).
+    pub api_limits: Option<crate::ratelimit::SourceLimiter>,
     lists: RwLock<Vec<Arc<ParsedSource>>>,
     list_status: RwLock<Value>,
     /// Notified by `POST /v1/admin/lists/refresh`; the list refresher awaits it.
@@ -89,6 +92,7 @@ impl AppState {
             dns: None,
             metrics_token: None,
             trusted_proxies: Vec::new(),
+            api_limits: None,
             lists: RwLock::new(Vec::new()),
             list_status: RwLock::new(Value::Array(vec![])),
             refresh_requested: Arc::new(tokio::sync::Notify::new()),

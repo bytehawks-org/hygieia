@@ -12,6 +12,7 @@ pub mod build;
 pub mod doh;
 pub mod oidc;
 pub mod openapi;
+mod ratelimit;
 mod routes;
 mod state;
 pub mod tls;
@@ -19,6 +20,7 @@ pub mod ui;
 
 pub use auth::{AuthConfig, BreakGlass, LocalOwner, Principal};
 pub use oidc::{OidcConfig, OidcVerifier};
+pub use ratelimit::SourceLimiter;
 pub use routes::{OidcPublic, PublicConfig, router, router_with_ui};
 pub use state::{AppState, DEFAULT_GROUP, DEFAULT_TENANT, now};
 
